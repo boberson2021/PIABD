@@ -1,0 +1,97 @@
+-- 1. Produkty wraz z nazwą producenta i kategorii
+SELECT
+  produkty.id,
+  produkty.nazwa AS produkt,
+  producenci.nazwa AS producent,
+  kategorie.nazwa AS kategoria,
+  produkty.cena
+FROM produkty
+JOIN producenci ON produkty.producent = producenci.id
+JOIN kategorie ON produkty.kategoria = kategorie.id;
+
+-- 2. Produkty wraz z ilością na magazynie
+SELECT
+  produkty.nazwa AS produkt,
+  produkty.cena,
+  magazyn.ilosc,
+  magazyn.lokalizacja
+FROM produkty
+JOIN magazyn ON produkty.id = magazyn.id_produktu;
+
+-- 3. Zamówienia wraz z imieniem i nazwiskiem klienta
+SELECT
+  zamowienia.id AS id_zamowienia,
+  zamowienia.status,
+  zamowienia.data_utworzenia,
+  zamowienia.kwota_ogolem,
+  klienci.imie,
+  klienci.nazwisko
+FROM zamowienia
+JOIN klienci ON zamowienia.klient = klienci.id;
+
+-- 4. Jakie produkty znalazły się w poszczególnych zamówieniach
+SELECT
+  zamowienia.id AS id_zamowienia,
+  produkty.nazwa AS produkt,
+  zamowienia_pozycje.ilosc,
+  zamowienia_pozycje.cena_jednostkowa
+FROM zamowienia_pozycje
+JOIN zamowienia ON zamowienia_pozycje.id_zamowienia = zamowienia.id
+JOIN produkty ON zamowienia_pozycje.id_produktu = produkty.id;
+
+-- 5. Pełna lista kupionych pozycji z danymi klienta
+SELECT
+  zamowienia.id AS id_zamowienia,
+  klienci.imie,
+  klienci.nazwisko,
+  produkty.nazwa AS produkt,
+  zamowienia_pozycje.ilosc
+FROM zamowienia
+JOIN klienci ON zamowienia.klient = klienci.id
+JOIN zamowienia_pozycje ON zamowienia.id = zamowienia_pozycje.id_zamowienia
+JOIN produkty ON zamowienia_pozycje.id_produktu = produkty.id;
+
+-- 6. Wszystkie produkty konkretnego producenta (np. ASUS)
+SELECT
+  produkty.nazwa AS produkt,
+  produkty.cena,
+  producenci.nazwa AS producent
+FROM produkty
+JOIN producenci ON produkty.producent = producenci.id
+WHERE producenci.nazwa = 'ASUS';
+
+-- 7. Wszystkie produkty z wybranej kategorii (np. Procesory)
+SELECT
+  produkty.nazwa AS produkt,
+  produkty.cena,
+  kategorie.nazwa AS kategoria
+FROM produkty
+JOIN kategorie ON produkty.kategoria = kategorie.id
+WHERE kategorie.nazwa = 'Procesory';
+
+-- 8. Ile sztuk każdego produktu jest na magazynie (z nazwą kategorii)
+SELECT
+  produkty.nazwa AS produkt,
+  kategorie.nazwa AS kategoria,
+  magazyn.ilosc
+FROM magazyn
+JOIN produkty ON magazyn.id_produktu = produkty.id
+JOIN kategorie ON produkty.kategoria = kategorie.id
+ORDER BY magazyn.ilosc ASC;
+
+-- 9. Ile zamówień złożył każdy klient
+SELECT
+  klienci.imie,
+  klienci.nazwisko,
+  COUNT(zamowienia.id) AS liczba_zamowien
+FROM klienci
+LEFT JOIN zamowienia ON klienci.id = zamowienia.klient
+GROUP BY klienci.id, klienci.imie, klienci.nazwisko;
+
+-- 10. Łączna liczba sprzedanych sztuk dla każdego produktu
+SELECT
+  produkty.nazwa AS produkt,
+  SUM(zamowienia_pozycje.ilosc) AS sprzedane_sztuki
+FROM produkty
+JOIN zamowienia_pozycje ON produkty.id = zamowienia_pozycje.id_produktu
+GROUP BY produkty.id, produkty.nazwa;
