@@ -1,0 +1,99 @@
+
+-- 1. Produkty wraz z producentami
+SELECT
+    produkty.nazwa,
+    producenci.nazwa AS producent,
+    produkty.cena
+FROM produkty
+JOIN producenci ON produkty.producent = producenci.id;
+
+-- 2. Produkty wraz z kategoriami
+SELECT
+    produkty.nazwa,
+    kategorie.nazwa AS kategoria,
+    produkty.cena
+FROM produkty
+JOIN kategorie ON produkty.kategoria = kategorie.id;
+
+-- 3. Klienci i ich zamówienia
+SELECT
+    klienci.imie,
+    klienci.nazwisko,
+    zamowienia.id AS numer_zamowienia,
+    zamowienia.status
+FROM klienci
+JOIN zamowienia ON klienci.id = zamowienia.klient;
+
+-- 4. Produkty i ich ilość w magazynie
+SELECT
+    produkty.nazwa,
+    produkty.cena,
+    magazyn.ilosc,
+    magazyn.lokalizacja
+FROM produkty
+JOIN magazyn ON produkty.id = magazyn.id_produktu;
+
+-- 5. Szczegóły zamówień klientów
+SELECT
+    klienci.imie,
+    klienci.nazwisko,
+    produkty.nazwa AS produkt,
+    zamowienia_pozycje.ilosc,
+    zamowienia_pozycje.cena_jednostkowa
+FROM zamowienia
+JOIN klienci ON zamowienia.klient = klienci.id
+JOIN zamowienia_pozycje ON zamowienia.id = zamowienia_pozycje.id_zamowienia
+JOIN produkty ON zamowienia_pozycje.id_produktu = produkty.id;
+
+-- 6. Produkty droższe niż 1000 zł
+SELECT
+    produkty.nazwa,
+    producenci.nazwa AS producent,
+    produkty.cena
+FROM produkty
+JOIN producenci ON produkty.producent = producenci.id
+WHERE produkty.cena > 1000;
+
+-- 7. Zamówienia o statusie Zrealizowane
+SELECT
+    zamowienia.id,
+    klienci.imie,
+    klienci.nazwisko,
+    zamowienia.status,
+    zamowienia.kwota_ogolem
+FROM zamowienia
+JOIN klienci ON zamowienia.klient = klienci.id
+WHERE zamowienia.status = 'Zrealizowane';
+
+-- 8. Liczba produktów w poszczególnych kategoriach
+SELECT
+    kategorie.nazwa AS kategoria,
+    COUNT(produkty.id) AS liczba_produktow
+FROM kategorie
+JOIN produkty ON kategorie.id = produkty.kategoria
+GROUP BY kategorie.nazwa;
+
+-- 9. Wartość produktów w magazynie
+SELECT
+    produkty.nazwa,
+    magazyn.ilosc,
+    produkty.cena,
+    (magazyn.ilosc * produkty.cena) AS wartosc_magazynu
+FROM produkty
+JOIN magazyn ON produkty.id = magazyn.id_produktu;
+
+-- 10. Zamówienia i liczba zamówionych sztuk
+SELECT
+    zamowienia.id AS numer_zamowienia,
+    klienci.imie,
+    klienci.nazwisko,
+    SUM(zamowienia_pozycje.ilosc) AS liczba_sztuk,
+    zamowienia.kwota_ogolem
+FROM zamowienia
+JOIN klienci ON zamowienia.klient = klienci.id
+JOIN zamowienia_pozycje ON zamowienia.id = zamowienia_pozycje.id_zamowienia
+GROUP BY
+    zamowienia.id,
+    klienci.imie,
+    klienci.nazwisko,
+    zamowienia.kwota_ogolem;
